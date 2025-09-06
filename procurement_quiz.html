@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Квиз по Положению П-038-14-2025</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .progress-container {
+            padding: 20px 30px;
+            background: #f8f9fa;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .quiz-content {
+            padding: 30px;
+        }
+
+        .question {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            color: #2c3e50;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f7ff;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .option.correct {
+            border-color: #28a745;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .option.incorrect {
+            border-color: #dc3545;
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+        }
+
+        .explanation {
+            margin-top: 20px;
+            padding: 20px;
+            background: #e7f3ff;
+            border-left: 5px solid #667eea;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+        }
+
+        .explanation h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .score {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #28a745;
+        }
+
+        .score-text {
+            font-size: 1.5em;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+
+        .score-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .score-card {
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .score-card.correct {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border: 2px solid #28a745;
+        }
+
+        .score-card.incorrect {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border: 2px solid #dc3545;
+        }
+
+        .score-card h3 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Квиз по закупкам</h1>
+            <p class="subtitle">Положение П-038-14-2025 «О порядке выбора контрагентов»</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            <div class="progress-text">Вопрос <span id="current-question">1</span> из <span id="total-questions">9</span></div>
+        </div>
+
+        <div class="quiz-content" id="quiz-content">
+            <div class="question" id="question-text">Загрузка...</div>
+            <div class="options" id="options-container">
+                <!-- Опции будут добавлены через JavaScript -->
+            </div>
+            <div class="explanation" id="explanation">
+                <h4>💡 Пояснение:</h4>
+                <p id="explanation-text"></p>
+            </div>
+            <div class="buttons">
+                <button class="btn btn-secondary" id="prev-btn" onclick="previousQuestion()" style="display: none;">⬅️ Назад</button>
+                <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>Далее ➡️</button>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="score" id="score-display"></div>
+            <div class="score-text" id="score-text"></div>
+            <div class="score-details">
+                <div class="score-card correct">
+                    <h3 id="correct-count">0</h3>
+                    <p>Правильных ответов</p>
+                </div>
+                <div class="score-card incorrect">
+                    <h3 id="incorrect-count">0</h3>
+                    <p>Неправильных ответов</p>
+                </div>
+            </div>
+            <button class="restart-btn" onclick="restartQuiz()">🔄 Начать заново</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Целью утверждения Положения П-038-14-2025 «О порядке выбора контрагентов на поставку товаров, выполнение работ и оказание услуг» является обеспечение чего?",
+                options: [
+                    "А) Максимальной прибыли Общества от каждой заключенной сделки",
+                    "Б) Сокращения сроков проведения всех закупочных процедур",
+                    "В) Прозрачности и конкурентности процесса закупок, объективности и беспристрастности при выборе контрагентов",
+                    "Г) Привлечения только крупных и известных поставщиков для сотрудничества с Обществом"
+                ],
+                correct: 2,
+                explanation: "Основной целью утверждения Положения является обеспечение прозрачности и конкурентности процесса закупок, объективности и беспристрастности при выборе контрагентов на поставку товарно-материальных ценностей (ТМЦ), выполнение работ и оказание услуг."
+            },
+            {
+                question: "Какое из следующих утверждений наиболее точно описывает \"безальтернативный выбор\" согласно Положению П-038-14-2025?",
+                options: [
+                    "А) Способ выбора контрагента, при котором проводится закрытый запрос предложений среди ограниченного круга участников",
+                    "Б) Неконкурентный способ выбора контрагента, при котором Заказчик предлагает заключить договор только одному поставщику либо принимает предложение о заключении договора от одного поставщика",
+                    "В) Процедура, применяемая, когда поступило единственное технико-коммерческое предложение (ТКП) в результате конкурентной процедуры",
+                    "Г) Выбор контрагента, требующий обязательного согласования с Комиссией с Участниками независимо от суммы сделки"
+                ],
+                correct: 1,
+                explanation: "Безальтернативный выбор определяется как неконкурентный способ выбора контрагента, при котором Заказчик предлагает заключить договор только одному поставщику (подрядчику, исполнителю) либо принимает предложение о заключении договора от одного поставщика (подрядчика, исполнителя) в случаях, предусмотренных настоящим Положением."
+            },
+            {
+                question: "Комиссия с Генеральным директором (ГД) осуществляет выбор контрагента в следующих случаях, за исключением:",
+                options: [
+                    "А) Цена ТКП превышает 500 000 рублей, но не превышает 5 000 000 рублей, и годовая сумма по сделкам с таким претендентом не превышает 10 000 000 рублей",
+                    "Б) Годовая сумма по сделкам с претендентом превышает 10 000 000 рублей, а цена ТКП не превышает 1 000 000 рублей",
+                    "В) Цена ТКП более 5 000 000 рублей",
+                    "Г) В случае, когда цена ТКП составляет 750 000 рублей, а годовая сумма сделок 8 000 000 рублей"
+                ],
+                correct: 2,
+                explanation: "Комиссия с ГД осуществляет выбор контрагента в случаях, указанных в пунктах 4.8 \"а\" и \"б\". Вариант \"В\" – цена ТКП более 5 000 000 рублей – относится к компетенции Комиссии с Участниками."
+            },
+            {
+                question: "Какое минимальное количество технико-коммерческих предложений (ТКП) необходимо получить для осуществления конкурентного выбора контрагента, и что происходит, если получено меньше?",
+                options: [
+                    "А) Необходимо не менее двух ТКП; если меньше, процедура автоматически отменяется",
+                    "Б) Количество ТКП не регламентируется, главное — соответствие квалификационным требованиям",
+                    "В) Необходимо минимум три ТКП; если поступило менее трех, ответственный закупщик указывает обоснование невозможности собрать дополнительные предложения, а Служба безопасности (СБ) проверяет и согласовывает допуск меньшего количества",
+                    "Г) Необходимо минимум пять ТКП; если меньше, конкурсная комиссия принимает решение о проведении повторного запроса"
+                ],
+                correct: 2,
+                explanation: "Для конкурентного выбора контрагента необходимо получение технико-коммерческих предложений минимум от трех претендентов. Если поступило менее трех предложений, ответственный закупщик при оформлении соответствующих документов для выбора контрагента указывает обоснование невозможности собрать дополнительные предложения, а Служба безопасности (СБ) проверяет обоснование и согласовывает допуск меньшего количества претендентов на Конкурсную комиссию."
+            },
+            {
+                question: "Какое из следующих действий ЗАПРЕЩЕНО участникам конкурентных процедур выбора контрагента, включая инициатора отбора, ответственного закупщика и секретаря конкурсных комиссий, с целью обеспечения прозрачности и исключения конфликта интересов?",
+                options: [
+                    "А) Проведение переторжки с претендентами для получения более выгодных коммерческих условий",
+                    "Б) Уточнение информации у претендентов, относящейся к характеристикам товара, условиям выполнения работы или оказания услуги, в письменном виде",
+                    "В) Получение денежных вознаграждений от действующих или потенциальных контрагентов Общества за раскрытие информации о ценовых предложениях других участников",
+                    "Г) Привлечение руководителей структурных подразделений или иных работников Общества в качестве экспертов на заседания конкурсных комиссий"
+                ],
+                correct: 2,
+                explanation: "Положение прямо указывает, что запрещается получение денежных вознаграждений от действующих и потенциальных контрагентов Общества за раскрытие информации о ценовых предложениях других участников конкурентных процедур и содействие в приобретении оборудования, ТМЦ и услуг по завышенной стоимости."
+            },
+            {
+                question: "В каком из перечисленных случаев, согласно Положению П-038-14-2025, ответственный закупщик НЕ оформляет служебную записку о безальтернативном выборе, а сразу переходит к согласованию сделки с единственным претендентом?",
+                options: [
+                    "А) Если товары (работы, услуги) производятся по уникальной технологии",
+                    "Б) Если контрагент является единственным поставщиком, подрядчиком, исполнителем в данном регионе",
+                    "В) Если цена ТКП не превышает 30 000 рублей, независимо от годовой суммы сделок",
+                    "Г) Если возникла срочная потребность вследствие устранения аварийной ситуации"
+                ],
+                correct: 2,
+                explanation: "В случаях, если цена ТКП не превышает 30 000 руб., ответственный закупщик сразу переходит к процессу согласования сделки с единственным претендентом в соответствии с Положением П-046-14 без оформления служебной записки о безальтернативном выборе."
+            },
+            {
+                question: "Кто назначает Секретаря конкурсных комиссий и имеет ли он право голоса в соответствии с Приложением Б к Положению П-038-14-2025?",
+                options: [
+                    "А) Секретарь избирается членами конкурсной комиссии и имеет право голоса только в случае равенства голосов",
+                    "Б) Секретарь назначается Председателем конкурсной комиссии и имеет право голоса по процедурным вопросам",
+                    "В) Секретарь назначается Генеральным директором из числа сотрудников Общества, не является членом конкурсных комиссий и не имеет права голоса",
+                    "Г) Секретарь назначается Финансовым директором и обладает правом совещательного голоса"
+                ],
+                correct: 2,
+                explanation: "Секретарь конкурсных комиссий назначается Генеральным директором из числа сотрудников Общества. По вопросам выбора контрагентов он находится в подчинении Генерального директора. Секретарь Комиссии не является членом конкурсных комиссий и не имеет права голоса."
+            },
+            {
+                question: "Какой кворум установлен для Комиссий по направлению деятельности и Комиссии с Генеральным директором (ГД) при принятии решений, согласно Приложению Б к Положению П-038-14-2025?",
+                options: [
+                    "А) Не менее 3 (трех) членов конкурсной комиссии",
+                    "Б) От 4 (четырех) и более членов конкурсной комиссии",
+                    "В) Не менее 6 (шести) членов конкурсной комиссии, включая председателя",
+                    "Г) Большинство от общего утвержденного состава комиссии"
+                ],
+                correct: 1,
+                explanation: "Комиссии по направлениям деятельности и комиссия с ГД правомочны, если присутствует от 4 (четырех) и более членов конкурсной комиссии."
+            },
+            {
+                question: "Когда ответственный закупщик обязан проводить переоценку (повторную процедуру выбора) контрагентов, согласно Положению П-038-14-2025, за исключением определенных случаев?",
+                options: [
+                    "А) Ежемесячно, для всех действующих договоров",
+                    "Б) Только при существенном изменении условий действующего договора",
+                    "В) Не реже 1 раза в год, при необходимости повторного заключения или пролонгирования действующего договора",
+                    "Г) Только по запросу Комитета по рискам"
+                ],
+                correct: 2,
+                explanation: "Ответственный закупщик при необходимости повторного заключения договора (либо пролонгирования действующего договора, в том числе автоматическая пролонгация, а также если сделка была заключена на неопределенный срок) проводит обязательную переоценку (повторную процедуру выбора) контрагентов с периодичностью не реже 1 раза в год, за исключением некоторых условий."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+
+        function initQuiz() {
+            console.log('Инициализация квиза...');
+            document.getElementById('total-questions').textContent = questions.length;
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            console.log('Отображение вопроса:', currentQuestionIndex + 1);
+            const question = questions[currentQuestionIndex];
+            
+            // Обновляем текст вопроса
+            document.getElementById('question-text').textContent = question.question;
+            
+            // Обновляем опции
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            // Обновляем пояснение
+            document.getElementById('explanation-text').textContent = question.explanation;
+            document.getElementById('explanation').classList.remove('show');
+            
+            // Обновляем кнопки
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            
+            prevBtn.style.display = currentQuestionIndex > 0 ? 'block' : 'none';
+            nextBtn.textContent = currentQuestionIndex === questions.length - 1 ? '🏁 Завершить' : 'Далее ➡️';
+            nextBtn.disabled = true;
+
+            updateProgress();
+            
+            // Восстанавливаем предыдущий ответ, если есть
+            if (userAnswers[currentQuestionIndex] !== undefined) {
+                selectOption(userAnswers[currentQuestionIndex]);
+            }
+        }
+
+        function selectOption(selectedIndex) {
+            const question = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            // Убираем все классы
+            options.forEach(opt => {
+                opt.classList.remove('selected', 'correct', 'incorrect');
+            });
+            
+            // Выделяем выбранную опцию
+            options[selectedIndex].classList.add('selected');
+            
+            // Показываем правильный ответ
+            options[question.correct].classList.add('correct');
+            if (selectedIndex !== question.correct) {
+                options[selectedIndex].classList.add('incorrect');
+            }
+            
+            // Сохраняем ответ
+            userAnswers[currentQuestionIndex] = selectedIndex;
+            
+            // Показываем пояснение
+            document.getElementById('explanation').classList.add('show');
+            
+            // Активируем кнопку "Далее"
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.querySelector('.progress-fill').style.width = progress + '%';
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+        }
+
+        function showResults() {
+            // Подсчитываем результаты
+            score = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === questions[index].correct) {
+                    score++;
+                }
+            });
+
+            const percentage = Math.round((score / questions.length) * 100);
+            
+            // Прячем квиз и показываем результаты
+            document.getElementById('quiz-content').style.display = 'none';
+            document.querySelector('.progress-container').style.display = 'none';
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.classList.add('show');
+            
+            // Обновляем результаты
+            document.getElementById('score-display').textContent = `${percentage}%`;
+            document.getElementById('correct-count').textContent = score;
+            document.getElementById('incorrect-count').textContent = questions.length - score;
+            
+            let scoreText = '';
+            if (percentage >= 90) {
+                scoreText = '🏆 Превосходно! Вы отлично знаете положение!';
+            } else if (percentage >= 70) {
+                scoreText = '👍 Хорошо! Есть небольшие пробелы в знаниях.';
+            } else if (percentage >= 50) {
+                scoreText = '📚 Удовлетворительно. Рекомендуем повторить материал.';
+            } else {
+                scoreText = '📖 Необходимо изучить положение более внимательно.';
+            }
+            
+            document.getElementById('score-text').textContent = scoreText;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            
+            document.getElementById('quiz-content').style.display = 'block';
+            document.querySelector('.progress-container').style.display = 'block';
+            document.getElementById('results').classList.remove('show');
+            
+            renderQuestion();
+        }
+
+        // Запускаем квиз при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM загружен, запускаем квиз');
+            initQuiz();
+        });
+    </script>
+</body>
+</html>
